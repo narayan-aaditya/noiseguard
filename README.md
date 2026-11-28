@@ -14,7 +14,7 @@ HOW TO OPEN
    run a tiny local server instead (optional):
        python -m http.server 8000
    and open  http://localhost:8000  in the browser.
-
+link to open site : https://narayan-aaditya.github.io/noiseguard/
 FILES IN THIS FOLDER
 --------------------
 index.html        the page structure
