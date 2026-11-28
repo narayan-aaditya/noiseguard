@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>NoiseGuard — Smart Urban Noise Monitoring System</title>
+<meta name="description" content="NoiseGuard is an educational prototype that estimates urban noise levels with your device microphone and suggests practical control actions.">
+<meta name="theme-color" content="#07161a">
+<script>try{var _t=localStorage.getItem('noiseguard.theme');if(_t!=='light'&&_t!=='dark'){_t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}document.documentElement.setAttribute('data-theme',_t);if(localStorage.getItem('noiseguard.lang')==='hi')document.documentElement.lang='hi'}catch(e){document.documentElement.setAttribute('data-theme','dark')}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Caveat:wght@500;600&family=Kalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Serif+Devanagari:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ ICON SET ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v5l3 2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15"/><path d="M5 19c3-6 7-9 11-11"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3.5 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2.5-6.5 6-11z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.2A3.5 3.5 0 0 1 17 18z"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.2A3.5 3.5 0 0 1 17 14z"/><path d="M8 17.5l-1 2.5M12 17.5l-1 2.5M16 17.5l-1 2.5"/></symbol>
+    <symbol id="i-storm" viewBox="0 0 24 24"><path d="M7 13a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.2A3.5 3.5 0 0 1 17 13z"/><path d="M12.5 13l-2.5 4h3.5l-2.5 4"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.2A3.5 3.5 0 0 1 17 14z"/><path d="M8 18v.01M12 20v.01M16 18v.01"/></symbol>
+    <symbol id="i-fog" viewBox="0 0 24 24"><path d="M4 8h16M6 12h12M4 16h16"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 14c0-3 2.5-5 6-5 0 3-2.5 5-6 5z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></symbol>
+    <symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V7l7-3v17"/><path d="M11 21V10l9 3v8"/><path d="M3 21h18"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 17v.01"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5c2.6 0 4 1.5 4 4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#home" data-go="home" aria-label="NoiseGuard home">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="5"  y="17" width="4" height="10" rx="2"/>
+        <rect x="12" y="11" width="4" height="22" rx="2"/>
+        <rect x="19" y="14" width="4" height="16" rx="2"/>
+        <rect x="26" y="8"  width="4" height="28" rx="2"/>
+        <path class="logo-leaf" d="M32 14c0-6 4-9 8-9 0 6-3 10-8 9z"/>
+      </svg>
+      <span class="brand-text">
+        <strong>NOISEGUARD</strong>
+        <small>Smart Urban Monitoring</small>
+      </span>
+    </a>
+
+    <nav class="side-nav" id="navLinks" aria-label="Main">
+      <a href="#home" data-go="home" data-nav="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
+      <a href="#monitor" data-go="monitor" data-nav="monitor"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mic"/></svg><span>Monitor &amp; Control</span></a>
+      <a href="#history" data-go="history" data-nav="history"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></a>
+      <a href="#learn" data-go="learn" data-nav="learn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg><span>Learn</span></a>
+      <a href="#about" data-go="about" data-nav="about"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg><span>About</span></a>
+      <a href="#help" data-go="help" data-nav="help"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg><span>Help</span></a>
+    </nav>
+
+    <div class="side-prefs" data-prefs></div>
+
+    <div class="side-foot">
+      <svg class="side-art" viewBox="0 0 220 90" aria-hidden="true">
+        <path d="M10 88C40 70 55 40 95 22" fill="none" stroke="#3ddc9f" stroke-opacity=".35" stroke-width="1.2"/>
+        <path d="M95 22c-2-10 6-17 16-18 1 10-5 17-16 18z" fill="#3ddc9f" fill-opacity=".28"/>
+        <path d="M60 52c-9-3-13-12-10-20 9 2 14 10 10 20z" fill="#1fb5a8" fill-opacity=".3"/>
+        <path d="M34 72c-8-1-14-8-13-16 8 0 14 6 13 16z" fill="#8fd18a" fill-opacity=".3"/>
+      </svg>
+      <p class="side-tag" data-i18n-html="sidetag">Quieter Cities<br>Healthier Lives<br>A Greener Tomorrow</p>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="shell">
+
+    <!-- ============ TOP BAR ============ -->
+    <header class="topbar">
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <h2 class="top-title" id="pageTitle">Home</h2>
+
+      <div class="top-tools">
+        <div class="prefs" data-prefs></div>
+        <div class="loc-wrap" id="locWrap">
+          <button class="chip loc-btn" id="locBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="locPanel">
+            <svg class="ico pin-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>
+            <span class="loc-name" id="locName">Phagwara, Punjab</span>
+            <svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+
+          <div class="loc-panel" id="locPanel" role="dialog" aria-label="Change location" hidden>
+            <form class="loc-search" id="locForm" autocomplete="off">
+              <input type="search" id="locInput" placeholder="Search city or area" aria-label="Search for a place" maxlength="60">
+              <button class="btn btn-primary btn-sm" type="submit">Search</button>
+            </form>
+            <p class="loc-msg" id="locMsg" role="status"></p>
+            <ul class="loc-results" id="locResults"></ul>
+            <p class="loc-sub">Popular places</p>
+            <div class="loc-presets" id="locPresets"></div>
+            <button class="btn btn-ghost btn-sm btn-block" id="locGeo" type="button">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg> Use my current location
+            </button>
+          </div>
+        </div>
+
+        <button class="chip wx-chip" id="wxChip" type="button" title="Loading weather…">
+          <svg class="ico" id="wxIcon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cloud"/></svg>
+          <span class="wx-temp" id="wxTemp">--°C</span>
+          <span class="wx-text" id="wxText">Loading</span>
+          <span class="aqi" id="wxAqi" hidden></span>
+        </button>
+
+        <button class="avatar-btn" id="profBtn" type="button" aria-label="Create profile" title="Profile">
+          <svg class="ico av-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg>
+          <span class="av-text" id="profInit" hidden></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="main">
+
+<!-- ============================================================
+     HOME
+     ============================================================ -->
+<section class="view" id="view-home">
+
+  <section class="welcome" id="welcome" aria-label="Welcome">
+    <span class="wl-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sprout"/></svg></span>
+    <div class="wl-text">
+      <p class="wl-hi" id="wlHi" data-no-i18n>Welcome</p>
+      <blockquote class="wl-quote" id="wlQuote" data-no-i18n></blockquote>
+    </div>
+    <button class="icon-btn wl-next" id="wlNext" type="button" aria-label="Show another thought" title="Show another thought">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"/></svg>
+    </button>
+  </section>
+
+  <div class="hero">
+    <svg class="hero-art" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0"    stop-color="#07131c"/>
+          <stop offset="0.45" stop-color="#0c2d38"/>
+          <stop offset="0.68" stop-color="#1b5a58"/>
+          <stop offset="0.76" stop-color="#c98a5a" stop-opacity="0.75"/>
+          <stop offset="1"    stop-color="#c98a5a" stop-opacity="0.75"/>
+        </linearGradient>
+        <radialGradient id="hglow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#f2a766" stop-opacity="0.42"/>
+          <stop offset="1" stop-color="#f2a766" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="hlake" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#14484a"/>
+          <stop offset="1" stop-color="#051419"/>
+        </linearGradient>
+        <linearGradient id="hrefl" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd98a" stop-opacity="0.35"/>
+          <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="460" fill="url(#hsky)"/>
+      <g fill="#ffffff" opacity="0.55">
+        <circle cx="90" cy="40" r="1.2"/><circle cx="210" cy="78" r="1"/><circle cx="330" cy="30" r="1.3"/><circle cx="470" cy="62" r="1"/>
+        <circle cx="610" cy="26" r="1.2"/><circle cx="760" cy="58" r="1"/><circle cx="900" cy="34" r="1.3"/><circle cx="1040" cy="70" r="1"/><circle cx="1150" cy="30" r="1.2"/>
+      </g>
+      <circle cx="830" cy="330" r="270" fill="url(#hglow)"/>
+      <g id="skyFar" fill="#10393f" opacity="0.92"></g>
+      <g id="skyNear" fill="#08222a"></g>
+      <g id="skyWin"></g>
+
+      <!-- lake -->
+      <rect y="350" width="1200" height="110" fill="url(#hlake)"/>
+      <g opacity="0.9">
+        <rect x="560" y="352" width="6" height="70" fill="url(#hrefl)"/>
+        <rect x="690" y="352" width="5" height="90" fill="url(#hrefl)"/>
+        <rect x="820" y="352" width="7" height="60" fill="url(#hrefl)"/>
+        <rect x="930" y="352" width="5" height="80" fill="url(#hrefl)"/>
+        <rect x="1040" y="352" width="6" height="55" fill="url(#hrefl)"/>
+      </g>
+      <g fill="none" stroke="#3ddc9f" stroke-linecap="round">
+        <path class="wave w1" d="M0 410 Q 75 388 150 410 T 300 410 T 450 410 T 600 410 T 750 410 T 900 410 T 1050 410 T 1200 410" stroke-width="1.6" opacity="0.32"/>
+        <path class="wave w2" d="M0 428 Q 75 408 150 428 T 300 428 T 450 428 T 600 428 T 750 428 T 900 428 T 1050 428 T 1200 428" stroke-width="1.2" opacity="0.2"/>
+      </g>
+
+      <!-- foliage -->
+      <g fill="#08342a">
+        <circle cx="1180" cy="400" r="64"/><circle cx="1120" cy="425" r="50"/><circle cx="1198" cy="335" r="48"/><circle cx="1085" cy="448" r="40"/>
+        <circle cx="25" cy="415" r="54"/><circle cx="88" cy="440" r="42"/><circle cx="-8" cy="355" r="48"/>
+      </g>
+      <g fill="#13573c" opacity="0.85">
+        <circle cx="1155" cy="372" r="30"/><circle cx="1105" cy="396" r="26"/><circle cx="1196" cy="308" r="24"/>
+        <circle cx="42" cy="388" r="24"/><circle cx="6" cy="338" r="22"/>
+      </g>
+      <g fill="#d8ffb8">
+        <circle class="fly" cx="1080" cy="340" r="2"/>
+        <circle class="fly" cx="1020" cy="385" r="1.6" style="animation-delay:1.3s"/>
+        <circle class="fly" cx="130" cy="372" r="1.8" style="animation-delay:2.2s"/>
+        <circle class="fly" cx="180" cy="405" r="1.5" style="animation-delay:.6s"/>
+        <circle class="fly" cx="1140" cy="290" r="1.7" style="animation-delay:3s"/>
+      </g>
+    </svg>
+    <div class="hero-fade" aria-hidden="true"></div>
+
+    <div class="hero-copy">
+      <p class="eyebrow" id="heroEyebrow">Environmental technology project</p>
+      <h1 data-i18n-html="hero_h1">Understand.<br>Monitor.<br><em>Take Action.</em></h1>
+      <p class="lead">NoiseGuard turns your device microphone into an educational noise-monitoring tool. See how loud a place is, find where the noise comes from, and decide what to do next.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="#monitor" data-go="monitor">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mic"/></svg> Start Monitoring
+        </a>
+        <a class="btn btn-ghost" href="#learn" data-go="learn">Learn More</a>
+      </div>
+    </div>
+
+    <!-- concept pins (names only, no readings) -->
+    <span class="pin p-res"  aria-hidden="true"><i></i><b>Residential</b></span>
+    <span class="pin p-traf" aria-hidden="true"><i></i><b>Traffic</b></span>
+    <span class="pin p-cons" aria-hidden="true"><i></i><b>Construction</b></span>
+
+    <button class="hero-loc" type="button" data-open-loc aria-label="Change location">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>
+      <span class="hl-text"><small>Your location</small><b id="heroLoc">Phagwara</b></span>
+      <span class="hl-change">Change</span>
+    </button>
+  </div>
+
+  <div class="bento">
+
+    <!-- Live estimate -->
+    <article class="card b-4 est">
+      <div class="card-head">
+        <h3>Live estimate</h3>
+        <span class="pill" id="hpStatus" data-level="idle">Waiting for monitoring</span>
+      </div>
+      <div class="est-level"><span id="hpLevel">--</span><small>dB</small></div>
+      <p class="muted small">Estimated Sound Level</p>
+      <dl class="mini-stats">
+        <div><dt>Average</dt><dd id="hpAvg">--</dd></div>
+        <div><dt>Peak</dt><dd id="hpPeak">--</dd></div>
+        <div><dt>Duration</dt><dd id="hpDur">--</dd></div>
+      </dl>
+      <a class="link-arrow" href="#monitor" data-go="monitor">Open Monitor &amp; Control →</a>
+    </article>
+
+    <!-- Why it matters -->
+    <article class="card b-8 why">
+      <div class="card-head"><div><p class="eyebrow">Why it matters</p><h3 class="h3-lg">Why noise monitoring matters</h3></div></div>
+      <div class="why-grid">
+        <div class="why-item"><span class="tile-icon t-moss"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></span><div><h4>Better Health</h4><p>Long exposure to loud places is linked to stress, poor sleep and reduced concentration.</p></div></div>
+        <div class="why-item"><span class="tile-icon t-lake"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-drop"/></svg></span><div><h4>Cleaner Environment</h4><p>Noise is a form of pollution. It also disturbs birds and other urban wildlife.</p></div></div>
+        <div class="why-item"><span class="tile-icon t-sun"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg></span><div><h4>Increased Awareness</h4><p>Seeing a number makes an invisible problem visible, and people act on what they see.</p></div></div>
+        <div class="why-item"><span class="tile-icon t-mint"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sprout"/></svg></span><div><h4>Practical Solutions</h4><p>Knowing the source and place helps us choose realistic control steps instead of guessing.</p></div></div>
+      </div>
+      <ul class="chip-list" aria-label="What monitoring makes possible">
+        <li>Finding noise hotspots</li>
+        <li>Identifying recurring patterns</li>
+        <li>Protecting sensitive areas</li>
+        <li>Spotting unusual noise</li>
+        <li>Supporting environmental management</li>
+        <li>Helping authorities decide where to act</li>
+      </ul>
+    </article>
+
+    <!-- How it works -->
+    <article class="card b-12 how">
+      <div class="card-head"><div><p class="eyebrow">How it works</p><h3 class="h3-lg">How NoiseGuard works</h3></div>
+        <p class="loop-line" data-i18n-html="loop">Monitor <span>→</span> Assess <span>→</span> Control <span>→</span> Re-monitor</p>
+      </div>
+      <ol class="steps">
+        <li><span class="step-num">1</span><h4>Capture Sound</h4><p>The browser listens through your microphone, only after you allow it.</p></li>
+        <li><span class="step-num">2</span><h4>Analyze &amp; Calculate</h4><p>The Web Audio API measures signal strength (RMS) and converts it to an estimated level.</p></li>
+        <li><span class="step-num">3</span><h4>Classify &amp; Assess</h4><p>The level is grouped as Quiet, Moderate, Elevated, High or Very High.</p></li>
+        <li><span class="step-num">4</span><h4>Suggest Solutions</h4><p>You choose the source and place, and NoiseGuard suggests practical control steps.</p></li>
+      </ol>
+    </article>
+
+    <!-- Everyday sound guide -->
+    <article class="card b-7 guide">
+      <div class="card-head"><div><p class="eyebrow">Get a feel for the numbers</p><h3 class="h3-lg">Everyday sound guide</h3></div><span class="pill">Approximate</span></div>
+      <ul class="guide-list">
+        <li style="--w:17%;--c:var(--c-quiet)"><span>Rustling leaves</span><i></i><b>~20 dB</b></li>
+        <li style="--w:25%;--c:var(--c-quiet)"><span>Whisper</span><i></i><b>~30 dB</b></li>
+        <li style="--w:33%;--c:var(--c-quiet)"><span>Quiet library</span><i></i><b>~40 dB</b></li>
+        <li style="--w:50%;--c:var(--c-moderate)"><span>Normal conversation</span><i></i><b>~60 dB</b></li>
+        <li style="--w:64%;--c:var(--c-high)"><span>Busy road traffic</span><i></i><b>70–85 dB</b></li>
+        <li style="--w:83%;--c:var(--c-veryhigh)"><span>Loud horn nearby</span><i></i><b>90–110 dB</b></li>
+      </ul>
+      <p class="muted small">Typical values for orientation only. Real levels depend on distance and surroundings.</p>
+    </article>
+
+    <!-- Quote card -->
+    <article class="card b-5 qhome">
+      <svg class="flow-lines" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="flg" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#3ddc9f" stop-opacity="0"/>
+            <stop offset="0.5" stop-color="#3ddc9f" stop-opacity="0.85"/>
+            <stop offset="1" stop-color="#1fb5a8" stop-opacity="0"/>
+          </linearGradient>
+          <path id="fw" vector-effect="non-scaling-stroke" d="M-60 70 C 240 -20 480 160 760 70 S 1230 0 1500 80"/>
+        </defs>
+        <g class="a"><g transform="translate(0,360) scale(1,-1)" fill="none" stroke="url(#flg)">
+          <use href="#fw" stroke-width="1" opacity="0.9"/>
+          <use href="#fw" transform="translate(0,12)" stroke-width="1" opacity="0.65"/>
+          <use href="#fw" transform="translate(0,24)" stroke-width="1" opacity="0.45"/>
+          <use href="#fw" transform="translate(0,36)" stroke-width="1" opacity="0.3"/>
+        </g></g>
+        <g class="a b"><g fill="none" stroke="url(#flg)">
+          <use href="#fw" stroke-width="1" opacity="0.9"/>
+          <use href="#fw" transform="translate(0,12)" stroke-width="1" opacity="0.65"/>
+          <use href="#fw" transform="translate(0,24)" stroke-width="1" opacity="0.45"/>
+          <use href="#fw" transform="translate(0,36)" stroke-width="1" opacity="0.3"/>
+        </g></g>
+      </svg>
+      <div class="qhome-inner">
+        <p data-i18n-html="qhome">“Less noise today,<br>healthier tomorrows.”</p>
+        <svg class="ico leaf-badge" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-leaf"/></svg>
+      </div>
+    </article>
+  </div>
+
+  <!-- Community Voices -->
+  <section class="community" id="community">
+    <header class="sec-head">
+      <p class="eyebrow">Community</p>
+      <h2>Community Voices</h2>
+      <p class="muted">Ideas, experiences and solutions for quieter communities.</p>
+      <p class="note">Prototype only: posts are saved in this browser (localStorage) and are not shared with anyone else.</p>
+    </header>
+
+    <div class="community-grid">
+      <div class="card form-card">
+        <div class="segmented" role="tablist" aria-label="Choose what to share">
+          <button type="button" role="tab" aria-selected="true" data-form="ideaForm">Share an Idea</button>
+          <button type="button" role="tab" aria-selected="false" data-form="expForm">Share Your Experience</button>
+        </div>
+
+        <form class="form" id="ideaForm" novalidate>
+          <label>Idea title
+            <input type="text" name="title" maxlength="80" required placeholder="e.g. Quiet-hour boards near the hospital">
+          </label>
+          <label>Area / context
+            <input type="text" name="area" maxlength="60" required placeholder="e.g. Residential colony">
+          </label>
+          <label>Description
+            <textarea name="text" rows="4" maxlength="400" required placeholder="Describe your idea in a few sentences"></textarea>
+          </label>
+          <div class="form-foot">
+            <button class="btn btn-primary" type="submit">Submit idea</button>
+            <span class="form-msg" id="ideaMsg" role="status"></span>
+          </div>
+        </form>
+
+        <form class="form" id="expForm" novalidate hidden>
+          <label>What did you do?
+            <input type="text" name="title" maxlength="80" required placeholder="e.g. Asked neighbours to lower speaker volume">
+          </label>
+          <label>Where?
+            <input type="text" name="area" maxlength="60" required placeholder="e.g. Hostel block">
+          </label>
+          <label>What happened?
+            <textarea name="text" rows="4" maxlength="400" required placeholder="Tell us the result"></textarea>
+          </label>
+          <div class="form-foot">
+            <button class="btn btn-primary" type="submit">Submit experience</button>
+            <span class="form-msg" id="expMsg" role="status"></span>
+          </div>
+        </form>
+      </div>
+
+      <div class="feed-col">
+        <h3 class="feed-title">Community feed</h3>
+        <div class="feed" id="feed"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ============================================================
+     MONITOR & CONTROL
+     ============================================================ -->
+<section class="view" id="view-monitor" hidden>
+  <header class="page-head">
+    <p class="eyebrow">Monitor → Assess → Control → Re-monitor</p>
+    <h1 class="h1-sm">Monitor &amp; Control</h1>
+    <p class="muted">Press Start and allow the microphone. Pause when you want to assess the session.</p>
+  </header>
+
+  <div class="note note-block" id="disclaimer">
+    NoiseGuard provides an approximate sound-level estimate using the device microphone. Results may vary depending on microphone hardware, device settings, distance from the sound source and environmental conditions. The system is an educational prototype and is not a replacement for a calibrated professional sound-level meter.
+  </div>
+
+  <div class="monitor-layout">
+
+    <!-- LIVE MONITOR -->
+    <div class="card monitor">
+      <div class="monitor-bar">
+        <span class="pill state" id="micState" data-state="ready" aria-live="polite"><i class="dot"></i><span id="micStateText">Microphone ready</span></span>
+        <span class="label">Estimated Sound Level</span>
+      </div>
+
+      <p class="mic-message" id="micMessage" role="status" hidden></p>
+
+      <div class="alert-banner" id="alertBanner" role="alert" hidden>
+        <div>
+          <strong>High noise estimate</strong>
+          <span id="alertText"></span>
+        </div>
+        <button class="icon-btn" id="alertClose" type="button" aria-label="Dismiss alert">✕</button>
+      </div>
+
+      <div class="monitor-main">
+        <div class="meter-wrap" aria-hidden="true">
+          <div class="meter-scale">
+            <span style="bottom:100%">100</span>
+            <span style="bottom:85.7%">90</span>
+            <span style="bottom:71.4%">80</span>
+            <span style="bottom:57.1%">70</span>
+            <span style="bottom:42.8%">60</span>
+            <span style="bottom:28.5%">50</span>
+            <span style="bottom:14.2%">40</span>
+            <span style="bottom:0%">30</span>
+          </div>
+          <div class="meter" id="meter"></div>
+        </div>
+
+        <div class="readout">
+          <div class="readout-level">
+            <span class="big" id="curDb">--</span><small>dB</small>
+          </div>
+          <span class="pill" id="curLabel" data-level="idle">Not monitoring</span>
+
+          <dl class="stats">
+            <div><dt>Average</dt><dd><span id="stAvg">--</span> <small>dB</small></dd></div>
+            <div><dt>Peak</dt><dd><span id="stPeak">--</span> <small>dB</small></dd></div>
+            <div><dt>Minimum</dt><dd><span id="stMin">--</span> <small>dB</small></dd></div>
+            <div><dt>Duration</dt><dd><span id="stDur">00:00</span></dd></div>
+          </dl>
+          <p class="compare" id="compareLine" hidden></p>
+        </div>
+      </div>
+
+      <div class="graph-box">
+        <canvas id="graph" aria-label="Live graph of recent estimated sound levels" role="img"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="btnStart" type="button">Start</button>
+        <button class="btn btn-primary" id="btnResume" type="button" hidden>Resume</button>
+        <button class="btn btn-ghost" id="btnPause" type="button" hidden>Pause</button>
+        <button class="btn btn-ghost" id="btnReset" type="button" disabled>Reset</button>
+      </div>
+    </div>
+
+    <!-- RIGHT RAIL -->
+    <aside class="rail">
+      <div class="card rail-card">
+        <h3>How to use</h3>
+        <ol class="mini-steps">
+          <li data-i18n-html="ms1">Press <b>Start</b> and allow the microphone.</li>
+          <li>Let it run for a while in the place you want to check.</li>
+          <li data-i18n-html="ms3">Press <b>Pause</b> to assess the session.</li>
+          <li>Pick the source and place, follow the tips, then re-monitor.</li>
+        </ol>
+      </div>
+
+      <div class="card rail-card">
+        <h3>Classification</h3>
+        <ul class="legend-list" aria-label="Classification ranges">
+          <li><i style="background:var(--c-quiet)"></i><span>Quiet</span><b>below 50</b></li>
+          <li><i style="background:var(--c-moderate)"></i><span>Moderate</span><b>50–64</b></li>
+          <li><i style="background:var(--c-elevated)"></i><span>Elevated</span><b>65–74</b></li>
+          <li><i style="background:var(--c-high)"></i><span>High</span><b>75–84</b></li>
+          <li><i style="background:var(--c-veryhigh)"></i><span>Very High</span><b>85 and above</b></li>
+        </ul>
+        <p class="muted small">Simple prototype categories for understanding the level. They are not legal environmental limits.</p>
+      </div>
+
+      <div class="card rail-card">
+        <details class="calibration">
+          <summary>Calibration (optional)</summary>
+          <p class="muted small">Place your device next to a trusted sound-level meter, start monitoring, enter the meter reading and save. The offset is saved for this device and browser only. It does not make the reading universally accurate.</p>
+          <div class="cal-row">
+            <label>Reference reading (dB)
+              <input type="number" id="calRef" min="20" max="130" step="0.1" inputmode="decimal" placeholder="e.g. 65">
+            </label>
+            <div class="cal-btns">
+              <button class="btn btn-ghost btn-sm" id="btnCal" type="button">Save offset</button>
+              <button class="btn btn-ghost btn-sm" id="btnCalReset" type="button">Clear offset</button>
+            </div>
+          </div>
+          <p class="small" id="calInfo"></p>
+        </details>
+      </div>
+    </aside>
+  </div>
+
+  <!-- SESSION ASSESSMENT -->
+  <div class="card assessment" id="assessment" hidden>
+    <p class="eyebrow">Assess</p>
+    <h2 class="h2-sm">Session Assessment</h2>
+    <p class="muted" id="asSummary"></p>
+
+    <div class="assess-cols">
+      <div>
+        <h3 class="h3-sm">Noise source</h3>
+        <div class="choice-grid" id="sourceOpts" role="group" aria-label="Noise source"></div>
+      </div>
+      <div>
+        <h3 class="h3-sm">Location / context</h3>
+        <div class="choice-grid" id="contextOpts" role="group" aria-label="Location or context"></div>
+      </div>
+    </div>
+
+    <div class="reco" id="recoBox">
+      <p class="muted" id="recoHint">Choose a noise source and a location to see recommendations.</p>
+      <div id="recoContent" hidden>
+        <p class="eyebrow">Control</p>
+        <h3 id="recoTitle"></h3>
+        <p class="reco-note" id="recoNote"></p>
+        <ul class="reco-list" id="recoList"></ul>
+        <p class="reco-loop" data-i18n-html="recoloop"><strong>Then re-monitor:</strong> after trying an action, measure again in a similar place and compare the average level with this session.</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="btnSaveRe" type="button">Save &amp; re-monitor</button>
+      <button class="btn btn-ghost" id="btnSave" type="button">Save session</button>
+      <button class="btn btn-ghost" id="btnReport" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg> Create report</button>
+      <span class="form-msg" id="saveMsg" role="status"></span>
+    </div>
+  </div>
+
+  <!-- CONCEPTUAL DEMONSTRATION -->
+  <div class="card demo">
+    <div class="demo-head">
+      <div>
+        <p class="eyebrow">Urban context</p>
+        <h2 class="h2-sm">Conceptual Demonstration Map</h2>
+      </div>
+      <span class="pill demo-pill">Demonstration Data</span>
+    </div>
+    <p class="muted">This map shows how a future network of sensors could look. The readings below are demonstration values, not real measurements of any city. Select a point to see its details.</p>
+
+    <div class="demo-grid">
+      <div class="map-box">
+        <svg id="demoMap" viewBox="0 0 600 360" role="group" aria-label="Conceptual demonstration map with five monitoring points">
+          <rect class="map-bg" width="600" height="360" rx="16"/>
+          <g class="map-blocks">
+            <rect x="20"  y="20"  width="120" height="70" rx="6"/>
+            <rect x="160" y="20"  width="110" height="70" rx="6"/>
+            <rect x="20"  y="110" width="90"  height="80" rx="6"/>
+            <rect x="330" y="20"  width="120" height="60" rx="6"/>
+            <rect x="470" y="30"  width="110" height="80" rx="6"/>
+            <rect x="370" y="205" width="100" height="70" rx="6"/>
+            <rect x="490" y="205" width="90"  height="80" rx="6"/>
+            <rect x="40"  y="215" width="100" height="90" rx="6"/>
+            <rect x="190" y="230" width="110" height="80" rx="6"/>
+          </g>
+          <path d="M-10 330 C 120 310, 180 250, 280 215 S 470 150, 610 120" class="map-river" fill="none" stroke-width="26" stroke-linecap="round"/>
+          <g class="map-road" stroke-width="5" stroke-linecap="round" fill="none">
+            <path d="M0 100 H600"/>
+            <path d="M300 0 V360"/>
+            <path d="M0 200 L300 170 L600 195"/>
+          </g>
+          <g id="mapPoints"></g>
+        </svg>
+        <p class="map-tag">Conceptual / demonstration only</p>
+      </div>
+
+      <div class="demo-side">
+        <div class="point-detail" id="demoDetail" aria-live="polite"></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="btnSim" type="button">Simulate High Noise</button>
+          <button class="btn btn-ghost" id="btnSimReset" type="button">Reset Demonstration</button>
+        </div>
+        <div class="alert-banner demo-alert" id="demoAlert" role="alert" hidden>
+          <div><strong>Simulated alert</strong> <span id="demoAlertText"></span></div>
+        </div>
+        <h3 class="h3-sm">Event log <span class="muted small">(simulation)</span></h3>
+        <ul class="event-log" id="eventLog"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     HISTORY
+     ============================================================ -->
+<section class="view" id="view-history" hidden>
+  <header class="page-head">
+    <p class="eyebrow">Saved sessions</p>
+    <h1 class="h1-sm">History</h1>
+    <p class="muted">Sessions you save are stored only in this browser. No server is involved.</p>
+  </header>
+
+  <div class="kpis">
+    <div class="card kpi"><span class="label">Saved sessions</span><b id="hsCount">0</b></div>
+    <div class="card kpi"><span class="label">Average of averages</span><b><span id="hsAvg">--</span><small>dB</small></b></div>
+    <div class="card kpi"><span class="label">Highest peak</span><b><span id="hsPeak">--</span><small>dB</small></b></div>
+    <div class="card kpi"><span class="label">Last saved</span><b class="kpi-sm" id="hsLast">--</b></div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table class="table" id="histTable">
+        <thead>
+          <tr>
+            <th>Date / time</th><th>Average</th><th>Peak</th><th>Minimum</th><th>Duration</th><th>Source</th><th>Location</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="histEmpty">No saved sessions yet. Monitor, pause, and press Save to keep a session here.</p>
+    <p class="note" id="histSampleNote" hidden>The rows marked “Sample” are example sessions so you can see how History looks. They disappear when you save your first real session.</p>
+    <div class="controls">
+      <button class="btn btn-ghost" id="btnClearHist" type="button">Clear history</button>
+      <button class="btn btn-ghost" id="btnSummary" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg> Summary report</button>
+      <a class="btn btn-primary" href="#monitor" data-go="monitor">New session</a>
+    </div>
+  </div>
+
+  <div class="card data-card" id="dataCard">
+    <div class="card-head"><div><p class="eyebrow">Your data</p><h2 class="h2-sm">Save, move or delete your data</h2></div></div>
+    <p class="muted small">Everything is stored only in this browser. Download a copy to keep it safe or to open it on another device. Importing replaces the data currently saved here.</p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="btnDlJson" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg> Download my data</button>
+      <button class="btn btn-ghost" id="btnDlCsv" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg> Export sessions (CSV)</button>
+      <button class="btn btn-ghost" id="btnImport" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"/></svg> Import data</button>
+      <button class="btn btn-ghost danger" id="btnWipe" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg> Delete all my data</button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    </div>
+    <p class="form-msg" id="dataMsg" role="status"></p>
+  </div>
+</section>
+
+<!-- ============================================================
+     LEARN
+     ============================================================ -->
+<section class="view" id="view-learn" hidden>
+  <header class="page-head">
+    <p class="eyebrow">Learn</p>
+    <h1 class="h1-sm">Understanding urban noise</h1>
+    <p class="muted">Short, simple explanations. Open any topic.</p>
+  </header>
+
+  <div class="learn-layout">
+    <div class="accordion">
+      <details open>
+        <summary>What is noise pollution?</summary>
+        <p>Noise pollution is unwanted or harmful sound in the environment. Sound becomes noise when it is too loud, too constant or happens at the wrong time, such as a loudspeaker at midnight.</p>
+      </details>
+      <details>
+        <summary>Common urban noise sources</summary>
+        <ul>
+          <li><strong>Traffic:</strong> engines, tyres and road vibration.</li>
+          <li><strong>Honking:</strong> short, sharp horns, often at junctions and in jams.</li>
+          <li><strong>Construction:</strong> drilling, cutting, machinery and breaking.</li>
+          <li><strong>Industry:</strong> machines, generators and heavy equipment.</li>
+          <li><strong>Commercial areas:</strong> markets, loudspeakers, deliveries.</li>
+          <li><strong>Loud events:</strong> music, processions and gatherings.</li>
+          <li><strong>Dense housing:</strong> many people living close together, with appliances, music and vehicles.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Effects of excessive noise &amp; why exposure matters</summary>
+        <p>Loud or constant noise can cause stress, irritation, poor sleep, trouble concentrating and, over many years, health problems. What matters is both how loud the sound is and how long people are exposed to it. Quiet time to rest is also important.</p>
+      </details>
+      <details>
+        <summary>What is noise monitoring?</summary>
+        <p>Noise monitoring means measuring sound over time and recording it, so we can see when and where it is highest. A single reading tells little. A series of readings shows patterns, hotspots and whether an action actually helped.</p>
+      </details>
+      <details>
+        <summary>How does sound-level estimation work here?</summary>
+        <p data-i18n-html="estimate_p">The microphone gives a wave of tiny numbers. NoiseGuard takes the RMS (a kind of average strength) of this wave, then converts it to decibels using a logarithm, because loudness is perceived on a log scale. A fixed reference is added to get a friendly number. This is a <em>relative estimate</em>, not a true dB SPL value.</p>
+        <p class="pipeline">Microphone → getUserMedia() → AudioContext → AnalyserNode → waveform → RMS → estimated level → screen</p>
+      </details>
+      <details>
+        <summary>Why does calibration matter?</summary>
+        <p>Every phone and laptop microphone has different sensitivity, and many apply processing. The same sound can show different numbers on different devices. Real instruments are calibrated against a known sound source. NoiseGuard offers an optional offset, which only helps for the device you used.</p>
+      </details>
+      <details>
+        <summary>Noise control methods</summary>
+        <ul>
+          <li><strong>At the source:</strong> maintain machines, reduce horn use, limit loudspeaker volume.</li>
+          <li><strong>On the path:</strong> barriers, enclosures, trees and distance.</li>
+          <li><strong>At the receiver:</strong> better windows and quiet rooms in sensitive buildings.</li>
+          <li><strong>Planning and rules:</strong> operating hours, quiet zones and traffic management.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Sensitive areas &amp; urban noise management</summary>
+        <p>Hospitals, schools and homes need extra care because noise affects healing, learning and rest. City managers use measurements to find hotspots, protect sensitive zones, apply local rules and check whether actions worked.</p>
+      </details>
+    </div>
+
+    <aside class="rail sticky">
+      <div class="card rail-card">
+        <h3>Seven-stage smart workflow</h3>
+        <ol class="vsteps">
+          <li><b>Sense</b><span>Microphone captures sound</span></li>
+          <li><b>Collect</b><span>Readings are gathered</span></li>
+          <li><b>Analyze</b><span>Level is calculated</span></li>
+          <li><b>Classify</b><span>Quiet to Very High</span></li>
+          <li><b>Alert</b><span>Warn when too high</span></li>
+          <li><b>Respond</b><span>Take control action</span></li>
+          <li><b>Monitor again</b><span>Check if it improved</span></li>
+        </ol>
+      </div>
+      <div class="card rail-card">
+        <h3>The control loop</h3>
+        <p class="muted small">Monitoring is useful only when it leads to action and a second check.</p>
+        <ol class="vsteps loop">
+          <li><b>Detect</b><span>Find the problem</span></li>
+          <li><b>Verify</b><span>Confirm it is real</span></li>
+          <li><b>Act</b><span>Apply a control step</span></li>
+          <li><b>Notify</b><span>Inform people involved</span></li>
+          <li><b>Re-monitor</b><span>Measure again and compare</span></li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+
+  <div class="two-col learn-lower">
+    <section class="card">
+      <div class="card-head"><h2 class="h2-sm">System architecture</h2><span class="pill demo-pill">Future deployment concept</span></div>
+      <ol class="arch">
+        <li>Microphone / Noise Sensor</li>
+        <li>Data Acquisition</li>
+        <li>Processing</li>
+        <li>Analysis / Classification</li>
+        <li>Data Storage</li>
+        <li>NoiseGuard Dashboard</li>
+        <li>Alert + Recommended Action</li>
+        <li>Re-monitor</li>
+      </ol>
+      <p class="muted small">This prototype covers the microphone, processing, classification and dashboard on one device. Storage and networking are future work.</p>
+    </section>
+
+    <section class="future">
+      <h2 class="h2-sm">Future scope</h2>
+      <p class="muted small">Ideas for growth. They do not exist in this prototype.</p>
+      <article class="card tile"><span class="tile-mark">Phase 1</span><h3>Real sensing</h3><ul><li>Calibrated sensors</li><li>IoT sensor network</li><li>Real-time readings</li></ul></article>
+      <article class="card tile"><span class="tile-mark">Phase 2</span><h3>Data &amp; reach</h3><ul><li>Cloud storage</li><li>Historical analysis</li><li>Heatmaps</li><li>Mobile notifications</li></ul></article>
+      <article class="card tile"><span class="tile-mark">Phase 3</span><h3>Intelligence</h3><ul><li>Automatic source classification</li><li>Predictive hotspot detection</li><li>Smart-city integration</li></ul></article>
+    </section>
+  </div>
+
+  <section class="card std">
+    <div class="card-head"><div><p class="eyebrow">Reference</p><h2 class="h2-sm">Ambient noise standards in India</h2></div><span class="pill">Check latest notification</span></div>
+    <div class="table-wrap">
+      <table class="table table-sm">
+        <thead><tr><th>Area</th><th>Day (6 am – 10 pm)</th><th>Night (10 pm – 6 am)</th></tr></thead>
+        <tbody>
+          <tr><td>Industrial area</td><td>75 dB(A)</td><td>70 dB(A)</td></tr>
+          <tr><td>Commercial area</td><td>65 dB(A)</td><td>55 dB(A)</td></tr>
+          <tr><td>Residential area</td><td>55 dB(A)</td><td>45 dB(A)</td></tr>
+          <tr><td>Silence zone (hospitals, schools, courts)</td><td>50 dB(A)</td><td>40 dB(A)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">From the Noise Pollution (Regulation and Control) Rules, 2000, as commonly cited. Always confirm the current values with the official notification. NoiseGuard readings cannot be compared directly with these limits because they are uncalibrated estimates.</p>
+  </section>
+
+  <section class="benefits">
+    <h2 class="h2-sm">Benefits of the approach</h2>
+    <ul class="chip-list">
+      <li>Continuous monitoring</li>
+      <li>Faster hotspot identification</li>
+      <li>Easier interpretation</li>
+      <li>Increased public awareness</li>
+      <li>Data-driven management</li>
+      <li>Scalable monitoring concept</li>
+      <li>Practical control recommendations</li>
+      <li>Re-monitoring after intervention</li>
+    </ul>
+  </section>
+</section>
+
+<!-- ============================================================
+     ABOUT
+     ============================================================ -->
+<section class="view" id="view-about" hidden>
+  <header class="page-head">
+    <p class="eyebrow">About</p>
+    <h1 class="h1-sm">About NoiseGuard</h1>
+    <p class="muted">Environmental intelligence for urban noise.</p>
+  </header>
+
+  <div class="grid grid-3">
+    <article class="card tile">
+      <h3>What NoiseGuard is</h3>
+      <p>A browser-based, educational prototype that estimates noise levels with a device microphone, helps you assess the source and place, and suggests practical control actions.</p>
+    </article>
+    <article class="card tile">
+      <h3>Project objective</h3>
+      <p>To show how urban noise can be monitored, assessed, controlled and monitored again, and how this could grow into a real smart-city system.</p>
+    </article>
+    <article class="card tile">
+      <h3>Technology used</h3>
+      <p>HTML, CSS and vanilla JavaScript. The Web Audio API reads the microphone. The browser's localStorage keeps history, calibration, profile and community posts. Weather and place search use the free Open-Meteo service.</p>
+    </article>
+    <article class="card tile">
+      <h3>Environmental significance</h3>
+      <p>Noise affects health, wildlife and quality of life. Measuring it makes a hidden form of pollution visible and supports better planning of roads, work hours and protected zones.</p>
+    </article>
+    <article class="card tile">
+      <h3>How the microphone is used</h3>
+      <p>When you press Start, the browser asks for permission. The sound is converted to a loudness number about four times a second. Pausing releases the microphone.</p>
+    </article>
+    <article class="card tile">
+      <h3>Privacy</h3>
+      <p>Microphone input is analysed locally in your browser. The core monitoring does not record audio or upload it anywhere. The optional profile stays on your device. Only the place name or coordinates you choose are sent to Open-Meteo to fetch weather.</p>
+    </article>
+  </div>
+
+  <section class="card team" id="teamCard">
+    <div class="card-head"><div><p class="eyebrow">The people behind it</p><h2 class="h2-sm">Team &amp; Guide</h2></div><svg class="ico big-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-users"/></svg></div>
+    <div id="teamBox"></div>
+  </section>
+
+  <section class="card sdg">
+    <div class="card-head"><div><p class="eyebrow">Global goals</p><h2 class="h2-sm">UN Sustainable Development Goals</h2></div></div>
+    <p class="muted">The UN goals do not name noise directly, so NoiseGuard supports them indirectly. These are the two closest fits.</p>
+    <div class="sdg-grid">
+      <article class="sdg-item"><span class="sdg-num" style="--sdg:#4c9f38">3</span><div><h3>Good Health and Well-being</h3><p>Constant loud noise is linked to stress, poor sleep and poor concentration. Measuring noise and reducing it helps protect health and well-being.</p></div></article>
+      <article class="sdg-item"><span class="sdg-num" style="--sdg:#c9731a">11</span><div><h3>Sustainable Cities and Communities</h3><p>Quieter streets, protected hospital and school zones and data-based planning make cities more liveable. Goal 11 asks cities to reduce their harmful environmental impact.</p></div></article>
+    </div>
+    <p class="muted small">Source: <a class="ext" href="https://sdgs.un.org/goals" target="_blank" rel="noopener noreferrer">sdgs.un.org/goals</a>. The numbers shown are plain labels, not the official UN icons.</p>
+  </section>
+
+  <section class="card refs">
+    <div class="card-head"><div><p class="eyebrow">Sources</p><h2 class="h2-sm">References &amp; credits</h2></div></div>
+    <ul class="ref-list">
+      <li><a class="ext" href="https://www.who.int/europe/publications/i/item/9789289053563" target="_blank" rel="noopener noreferrer">WHO Environmental Noise Guidelines for the European Region (2018)</a><span>Health-based noise guidance used to understand safe exposure.</span></li>
+      <li><a class="ext" href="https://cpcb.nic.in/" target="_blank" rel="noopener noreferrer">Central Pollution Control Board, India</a><span>The Noise Pollution (Regulation and Control) Rules, 2000 and ambient noise standards.</span></li>
+      <li><a class="ext" href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API" target="_blank" rel="noopener noreferrer">MDN Web Docs: Web Audio API</a><span>How the browser reads the microphone and analyses sound.</span></li>
+      <li><a class="ext" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><span>Free weather, air-quality and place-search data (CC BY 4.0, non-commercial use).</span></li>
+      <li><a class="ext" href="https://fonts.google.com/" target="_blank" rel="noopener noreferrer">Google Fonts</a><span>Inter, Fraunces, Caveat, Kalam and Noto fonts (open licence).</span></li>
+      <li><a class="ext" href="https://sdgs.un.org/goals" target="_blank" rel="noopener noreferrer">United Nations Sustainable Development Goals</a><span>The global goals this project supports.</span></li>
+    </ul>
+    <p class="muted small">The quotes on the Home page are original lines written for this project.</p>
+  </section>
+
+  <div class="two-col about-lower">
+    <section class="card">
+      <h2 class="h2-sm">Limitations</h2>
+      <ul class="limits">
+        <li>Browser microphone readings are approximate.</li>
+        <li>Device microphones vary a lot.</li>
+        <li>Professional measurement needs calibrated equipment.</li>
+        <li>A real deployment would need hardware sensors.</li>
+        <li>Real-time multi-location monitoring needs IoT, backend and database infrastructure.</li>
+        <li>Thresholds must follow applicable standards and local conditions.</li>
+        <li>The conceptual map data is demonstration data.</li>
+        <li>This prototype is educational and is not a replacement for regulatory measurement equipment.</li>
+      </ul>
+    </section>
+
+    <div class="quote-card">
+      <svg class="city-line" viewBox="0 0 240 90" aria-hidden="true">
+        <path d="M10 80V50H28V36H44V56H56V22H74V60H90V30H108V8H126V40H142V58H158V28H176V52H192V40H210V80Z"/>
+      </svg>
+      <p class="script" data-i18n-html="script_quote">Cleaner sounds. Healthier cities.<br>A greener tomorrow.</p>
+      <svg class="ico leaf-badge" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-leaf"/></svg>
+      <svg class="wave-line" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 20 Q 25 0 50 20 T 100 20 T 150 20 T 200 20 T 250 20 T 300 20 T 350 20 T 400 20"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     HELP
+     ============================================================ -->
+<section class="view" id="view-help" hidden>
+  <header class="page-head">
+    <p class="eyebrow">Help</p>
+    <h1 class="h1-sm">Help &amp; support</h1>
+    <p class="muted">Find a quick fix for common problems. If it does not solve your issue, send us a message.</p>
+  </header>
+
+  <div class="learn-layout">
+    <div>
+      <div class="accordion">
+        <details open>
+          <summary>The microphone does not start or is blocked</summary>
+          <p>Your browser asks for permission the first time. If you pressed “Block”, click the lock or site-settings icon next to the address bar, set Microphone to “Allow”, then press Start again.</p>
+          <ul>
+            <li><strong>Chrome / Edge:</strong> lock icon, then Site settings, then Microphone, then Allow.</li>
+            <li><strong>Firefox:</strong> lock icon, then clear the blocked microphone permission, then reload.</li>
+            <li><strong>Safari:</strong> Safari menu, Settings for This Website, Microphone, Allow.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>“No microphone found” or “microphone is busy”</summary>
+          <p>Check that a microphone is connected and enabled in your device settings. Close other apps that may be using it, such as video calls or recorders, then try again. For a Bluetooth headset, try the built-in microphone instead.</p>
+        </details>
+        <details>
+          <summary>The meter stays very low or does not move</summary>
+          <p>Make a clear sound near the device, for example clap or speak. Check that the device microphone is not muted and that the correct input device is selected in your system sound settings. Very quiet rooms show low numbers, which is normal.</p>
+        </details>
+        <details>
+          <summary>The numbers differ from another app or meter</summary>
+          <p>NoiseGuard shows an estimated sound level from your device microphone. Every microphone is different, so the numbers cannot match a professional meter. For a closer match on one device, use the optional calibration on the Monitor page.</p>
+        </details>
+        <details>
+          <summary>Weather, air quality or place search is not loading</summary>
+          <p>These need an internet connection. Check your connection and click the weather chip at the top to try again. If you are on a college or office network, it may block the weather service. Monitoring still works without it.</p>
+        </details>
+        <details>
+          <summary>My history or profile is missing</summary>
+          <p>Data is saved only in the browser you used. It will not appear in a different browser, on another device, in a private window, or after clearing browser data. Use “Download my data” on the History page regularly to keep a backup.</p>
+        </details>
+        <details>
+          <summary>How do I save the report as a PDF?</summary>
+          <p>Press “Create report”, then “Print / Save as PDF”. In the print window choose “Save as PDF” as the destination. Turn on “Background graphics” for the best look.</p>
+        </details>
+        <details>
+          <summary>Hindi text or the theme looks wrong</summary>
+          <p>Use the EN / हिं switch at the top for language, and the sun or moon button for light and dark mode. Hindi fonts load from the internet. Without a connection your device’s own Hindi font is used. A refresh usually fixes display glitches.</p>
+        </details>
+      </div>
+
+      <section class="card help-form-card" id="helpFormCard">
+        <p class="eyebrow">Still need help?</p>
+        <h2 class="h2-sm">Contact the NoiseGuard team</h2>
+        <p class="muted small">Tell us who you are and what went wrong. We use your email only to reply.</p>
+        <form class="form" id="helpForm" novalidate>
+          <div class="two-inputs">
+            <label>Your name
+              <input type="text" name="name" maxlength="60" required autocomplete="name" placeholder="Your name">
+            </label>
+            <label>Your email
+              <input type="email" name="email" maxlength="100" required autocomplete="email" inputmode="email" placeholder="you@example.com">
+            </label>
+          </div>
+          <label>Type of issue
+            <select name="type">
+              <option value="Microphone">Microphone problem</option>
+              <option value="Readings">Readings look wrong</option>
+              <option value="Weather or location">Weather or location problem</option>
+              <option value="Saved data">Saved data problem</option>
+              <option value="Language or theme">Language or theme problem</option>
+              <option value="Report or PDF">Report or PDF problem</option>
+              <option value="Other">Something else</option>
+            </select>
+          </label>
+          <label>Describe the problem
+            <textarea name="message" rows="5" maxlength="1000" required placeholder="What did you do, and what happened?"></textarea>
+          </label>
+          <label class="check"><input type="checkbox" name="tech" checked><span>Include basic system details (browser, screen size, language) to help us fix it faster</span></label>
+          <p class="form-msg" id="helpMsg" role="status"></p>
+          <div class="form-foot">
+            <button class="btn btn-primary" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg> Send to NoiseGuard team</button>
+            <button class="btn btn-ghost" id="helpCopy" type="button">Copy message</button>
+            <a class="btn btn-ghost" id="helpFormLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open support form</a>
+          </div>
+          <p class="note" id="helpNote">Pressing Send opens your email app with the message already written. You only need to press Send there. This site has no server, so it cannot send email by itself.</p>
+        </form>
+      </section>
+    </div>
+
+    <aside class="rail sticky">
+      <div class="card rail-card">
+        <h3>System check</h3>
+        <p class="muted small">Checks if your browser can run NoiseGuard.</p>
+        <ul class="checks" id="sysList"></ul>
+        <p class="small" id="sysSummary" role="status"></p>
+        <button class="btn btn-ghost btn-sm" id="btnSys" type="button">Run check again</button>
+      </div>
+      <div class="card rail-card">
+        <h3>Quick tips</h3>
+        <ul class="tips-list">
+          <li>Use a recent Chrome, Edge, Firefox or Safari.</li>
+          <li>Allow the microphone when asked.</li>
+          <li>Keep the device in one place when comparing sessions.</li>
+          <li>Download your data now and then as a backup.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+    </main>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="site-footer">
+      <div class="footer-values">
+        <div class="fv"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-leaf"/></svg><div><b>Cleaner Environment</b><span>Less noise, better cities</span></div></div>
+        <div class="fv"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg><div><b>Healthier Communities</b><span>Improved well-being</span></div></div>
+        <div class="fv"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-city"/></svg><div><b>Smarter Urban Planning</b><span>Data-driven decisions</span></div></div>
+        <div class="fv"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"/></svg><div><b>Sustainable Future</b><span>For generations to come</span></div></div>
+      </div>
+      <div class="footer-base">
+        <div class="fb-left">
+          <p><strong>NoiseGuard</strong> · Smart Urban Noise Monitoring System · Educational prototype</p>
+          <p class="small foot-team" id="footTeam" data-no-i18n></p>
+          <p class="small">Estimated sound levels are approximate and are not a replacement for a calibrated professional sound-level meter. Weather and air quality by Open-Meteo.</p>
+        </div>
+        <p class="made">
+          <span>Made in India</span>
+          <svg class="flag" viewBox="0 0 24 16" role="img" aria-label="India">
+            <rect width="24" height="5.4" fill="#ff9933"/><rect y="5.3" width="24" height="5.4" fill="#ffffff"/><rect y="10.6" width="24" height="5.4" fill="#138808"/>
+            <circle cx="12" cy="8" r="1.9" fill="none" stroke="#000080" stroke-width=".55"/>
+          </svg>
+          <span>by Indians, with love</span>
+          <svg class="heart-beat" viewBox="0 0 24 24" role="img" aria-label="love"><use href="#i-heart"/></svg>
+        </p>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ PROFILE DIALOG ============ -->
+<dialog class="dialog" id="profDialog" aria-labelledby="profTitle">
+  <div class="dlg-body">
+    <div class="dlg-head">
+      <div class="dlg-avatar" id="dlgAvatar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg></div>
+      <div class="dlg-titles">
+        <h2 id="profTitle">Create your profile</h2>
+        <p class="muted small" id="profSub">Optional. No password needed.</p>
+      </div>
+      <button class="icon-btn" type="button" id="profClose" aria-label="Close">✕</button>
+    </div>
+
+    <form class="form" id="profForm" novalidate>
+      <label>Full name
+        <input type="text" name="name" maxlength="60" required autocomplete="name" placeholder="Your name">
+      </label>
+      <label>Email
+        <input type="email" name="email" maxlength="100" required autocomplete="email" inputmode="email" placeholder="you@example.com">
+      </label>
+      <div class="two-inputs">
+        <label>City
+          <input type="text" name="city" maxlength="60" autocomplete="address-level2" placeholder="Your city">
+        </label>
+        <label>I am a
+          <select name="role">
+            <option value="Student">Student</option>
+            <option value="Resident">Resident</option>
+            <option value="Researcher / Teacher">Researcher / Teacher</option>
+            <option value="Official / Planner">Official / Planner</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+      </div>
+      <p class="form-msg" id="profMsg" role="status"></p>
+      <p class="note">No password is used. Your details are saved on this device only. Email sign-in links need a server, so this prototype does not send any email.</p>
+      <div class="dlg-actions">
+        <button class="btn btn-primary" type="submit">Save profile</button>
+        <button class="btn btn-ghost" type="button" id="profRemove" hidden>Remove profile</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- ============ REPORT DIALOG ============ -->
+<dialog class="dialog dialog-wide" id="reportDialog" aria-labelledby="repTitle">
+  <div class="dlg-body">
+    <div class="dlg-head">
+      <div class="dlg-titles">
+        <h2 id="repTitle">Report preview</h2>
+        <p class="muted small">Press “Print / Save as PDF”, then choose “Save as PDF” as the printer.</p>
+      </div>
+      <button class="icon-btn" type="button" id="repClose" aria-label="Close">✕</button>
+    </div>
+    <div class="paper-wrap"><div id="paperPrev"></div></div>
+    <div class="dlg-actions">
+      <button class="btn btn-primary" id="repPrint" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg> Print / Save as PDF</button>
+      <button class="btn btn-ghost" id="repDone" type="button">Close</button>
+    </div>
+  </div>
+</dialog>
+<div id="printArea" aria-hidden="true"></div>
+
+<noscript><p style="padding:24px;text-align:center">NoiseGuard needs JavaScript to run.</p></noscript>
+<script src="site-details.js"></script>
+<script src="i18n.js"></script>
+<script src="hi.js"></script>
+<script src="app.js"></script>
+<script src="site.js"></script>
+<script src="extras.js"></script>
+</body>
+</html>
